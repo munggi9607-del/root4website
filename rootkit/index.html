@@ -34,7 +34,7 @@
           <nav class="rootkit-jump" aria-label="이 페이지의 섹션">
             <a class="rootkit-ghost" href="#rootkit-process">01 Work Process</a>
             <a class="rootkit-ghost" href="#rootkit-playground">02 Playground</a>
-            <a class="rootkit-ghost" href="#rootkit-library">03 Library</a>
+            <a class="rootkit-ghost" href="#rootkit-essentials">03 Essentials</a>
           </nav>
         </div>
       </header>
@@ -55,70 +55,73 @@
         <div class="rootkit-section-head">
           <p class="rootkit-eyebrow">02 / RootKit Playground</p>
           <h2 class="rootkit-h2" id="rootkit-playground-title">직접 바꿔 보면,<br>규칙의 힘이 보입니다.</h2>
-          <p class="rootkit-section-desc">왼쪽에서 간격, 상태, 형태, 색을 바꿔 보세요. 오른쪽 화면이 바로 바뀝니다. 값 몇 가지를 조합하는 것만으로 결과가 이렇게 달라집니다.</p>
+          <p class="rootkit-section-desc">그리드를 정하고, 카드를 다듬고, 둘을 합쳐 홈 화면을 완성해 보세요. 고른 값은 다음 단계로 그대로 이어지고, 마지막엔 완성된 화면을 직접 눌러 볼 수 있습니다.</p>
         </div>
 
-        <div class="rootkit-tool">
-          <!-- 상단: 지금 설정 -->
-          <div class="rootkit-tool-bar">
-            <div class="rootkit-tool-name">
-              <span class="rootkit-tool-dot" aria-hidden="true"></span>
-              <span>Button · Card</span>
+        <div class="rootkit-tool" data-tool>
+          <div class="rootkit-tool-body" id="rootkit-tool-panel" role="tabpanel" data-panel>
+            <!-- 왼쪽: 단계별 조작 패널 (rootkit.js가 그립니다. 04 Prototype에서는 숨김) -->
+            <div class="rootkit-controls" data-controls>
+              <!-- 패널 맨 위 고정: 이 단계 값만 되돌리기 -->
+              <div class="rootkit-controls-head">
+                <p class="rootkit-controls-title" data-controls-title></p>
+                <button type="button" class="rootkit-outline rootkit-outline--sm rootkit-reset" data-reset aria-describedby="rootkit-reset-desc"><span class="rootkit-reset-icon" aria-hidden="true">↺</span>Reset</button>
+                <span class="rootkit-sr" id="rootkit-reset-desc">지금 단계의 값만 기본으로 되돌립니다</span>
+              </div>
+              <!-- (단계별 설정은 rootkit.js가 이 사이에 넣습니다) -->
+              <!-- 패널 맨 아래 고정: 다음 단계로 -->
+              <div class="rootkit-controls-foot" data-controls-foot>
+                <button type="button" class="rootkit-outline rootkit-next" data-next>Next <span aria-hidden="true">↗</span></button>
+              </div>
             </div>
-            <p class="rootkit-readout" data-readout aria-live="polite"></p>
-          </div>
-
-          <div class="rootkit-tool-body">
-            <!-- 왼쪽: 조작 패널 (선택지는 kit.js에서 그립니다) -->
-            <div class="rootkit-controls" data-controls aria-label="디자인 속성 조정"></div>
 
             <!-- 오른쪽: 미리보기 (키트 견본) -->
             <div class="rootkit-stage rootkit-kit" data-stage>
-              <p class="rootkit-stage-label">Preview</p>
+              <!-- 단계 표시(스텝바): 미리보기 맨 위. 완료 · 진행 중 · 진행 전 -->
+              <nav class="rootkit-stage-top" aria-label="Playground 단계">
+                <ol class="rootkit-stepper" data-tabs></ol>
+              </nav>
 
-              <div class="rootkit-stage-center">
-                <article class="kit-card rootkit-preview-card" data-preview-card aria-label="미리보기 카드">
-                  <span class="kit-badge">NEW PROJECT</span>
-                  <h3 class="kit-t-h3 rootkit-preview-title">새 프로젝트를 시작해요</h3>
-                  <p class="kit-t-body-m rootkit-preview-body">기본 요소를 조합해 첫 화면을 만들어 보세요. 바꾼 값은 모든 요소에 함께 반영됩니다.</p>
-                  <div class="kit-field">
-                    <label class="kit-label" for="rootkit-preview-input">프로젝트 이름</label>
-                    <input class="kit-input" id="rootkit-preview-input" type="text" placeholder="예: 브랜드 리뉴얼" tabindex="-1">
-                  </div>
-                  <div class="rootkit-preview-actions" data-preview-actions>
-                    <button type="button" class="kit-btn kit-btn--neutral" data-preview-sub tabindex="-1">나중에</button>
-                    <button type="button" class="kit-btn" data-preview-main tabindex="-1">시작하기 <span aria-hidden="true">→</span></button>
-                  </div>
-                </article>
+              <!-- 02 Card: 카드 하나 (rootkit.js가 그립니다) -->
+              <div class="rootkit-view" data-view="card" hidden>
+                <div class="rootkit-stage-center" data-preview-slot></div>
               </div>
 
-              <div class="rootkit-variations" data-variations role="radiogroup" aria-label="버튼 형태 비교"></div>
-            </div>
-          </div>
-
-          <!-- 하단: 초기화 -->
-          <div class="rootkit-tool-foot">
-            <p class="rootkit-changes" data-changes>기본 설정입니다.</p>
-            <div class="rootkit-tool-actions">
-              <button type="button" class="rootkit-ghost" data-shuffle>무작위로 조합하기</button>
-              <button type="button" class="rootkit-outline" data-reset disabled>기본값으로 되돌리기</button>
+              <!-- 01 Grid · 03 Screen · 04 Prototype: 휴대폰 목업 -->
+              <div class="rootkit-view rootkit-view--phone" data-view="phone">
+                <div class="rootkit-proto">
+                  <!-- 04 Prototype: 휴대폰 옆 타이틀 + 문의 (주 버튼) -->
+                  <div class="rootkit-proto-head" data-proto-head hidden>
+                    <p class="rootkit-stage-hint">카드를 눌러 보세요</p>
+                    <p class="rootkit-proto-title">4단계, 값 몇 개로<br>화면 하나.</p>
+                    <p class="rootkit-proto-desc">실제 프로젝트에서는 빈 화면, 오류, 접근성까지 함께 설계합니다.</p>
+                    <div class="rootkit-proto-actions">
+                      <a class="rootkit-primary" data-route="contact">함께 설계해 보고 싶다면 <span aria-hidden="true">↗</span></a>
+                      <button type="button" class="rootkit-outline rootkit-reset" data-restart><span class="rootkit-reset-icon" aria-hidden="true">↺</span>Restart</button>
+                    </div>
+                  </div>
+                  <div class="rootkit-phone-wrap">
+                    <div class="rootkit-phone-fit" data-phone-fit>
+                      <div class="rootkit-phone" data-phone></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
         <p class="rootkit-note">견본 값은 임시입니다. ROOTKIT 디자인시스템이 확정되면 바뀝니다.</p>
       </section>
 
-      <!-- 03. Library -->
-      <section class="rootkit-section" id="rootkit-library" aria-labelledby="rootkit-library-title">
+      <!-- 03. Essentials: 같은 요청, 다른 출발선 -->
+      <section class="rootkit-section" id="rootkit-essentials" aria-labelledby="rootkit-ess-title">
         <div class="rootkit-section-head">
-          <p class="rootkit-eyebrow">03 / RootKit Library</p>
-          <h2 class="rootkit-h2" id="rootkit-library-title">자주 쓰는 요소를<br>한곳에 모았습니다.</h2>
-          <p class="rootkit-section-desc">ROOTKIT의 핵심 요소를 골라 실제 견본으로 확인해 보세요. Playground에서 고른 컬러 테마가 여기에도 그대로 반영됩니다.</p>
+          <p class="rootkit-eyebrow">03 / RootKit Essentials</p>
+          <h2 class="rootkit-h2" id="rootkit-ess-title">우리의 시작은<br>처음부터가 아닙니다.</h2>
+          <p class="rootkit-section-desc">기초를 프로젝트마다 새로 세우지 않습니다. 그렇게 아낀 시간이 어디로 가는지, 천천히 내려 보며 확인해 보세요.</p>
         </div>
 
-        <ul class="rootkit-cats" data-cats aria-label="카테고리"></ul>
-
-        <div class="rootkit-detail rootkit-kit" id="rootkit-detail" data-detail tabindex="-1" aria-labelledby="rootkit-detail-title"></div>
+        <div class="rootkit-ess" data-ess></div>
       </section>
 
       <!-- 끝 -->
