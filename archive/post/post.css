@@ -722,7 +722,7 @@
 
 /* ══ 시뮬레이션 장면 (stage) — 창 크기는 그대로, 배경만 화면 전체로 ══
  * 넓은 화면: 왼쪽 설명(단계) + 오른쪽 시뮬레이션 창. 좁은 화면: 위 창, 아래 단계.
- * 창 비율은 캡처(도구 영역) 1076:953. 배경은 점선 격자 + --surface-page.
+ * 창 비율은 캡처(도구 영역) 1076:670. 배경은 점선 격자 + --surface-page.
  * 토큰에 없는 고유 값: 창 최대 높이 화면 - 160px(최대 700), 왼쪽 단계 열 300px
  */
 .archive-sim-bg {
@@ -734,7 +734,7 @@
   box-shadow: var(--shadow-lg);
 }
 .archive-sim {
-  --sim-h: min(calc(100svh - 160px), calc((100vw - 420px) * 953 / 1076), 700px);
+  --sim-h: min(calc(100svh - 160px), calc((100vw - 420px) * 670 / 1076), 700px);
   position: absolute;
   inset: 0;
   display: flex;
@@ -747,7 +747,7 @@
 .archive-sim-window {
   position: relative;
   flex: none;
-  width: calc(var(--sim-h) * 1076 / 953);
+  width: calc(var(--sim-h) * 1076 / 670);
   height: calc(var(--sim-h) + 26px);
   overflow: hidden;
   border: 1px solid var(--border-default);
@@ -818,12 +818,12 @@
 @keyframes archive-sim-bar { from { width: 0; } to { width: 100%; } }
 
 @media (max-width: 1050px) {
-  .archive-sim { --sim-h: min(calc(100svh - 160px), calc((100vw - 380px) * 953 / 1076), 640px); gap: var(--space-32); padding: 0 var(--space-24); }
+  .archive-sim { --sim-h: min(calc(100svh - 160px), calc((100vw - 380px) * 670 / 1076), 640px); gap: var(--space-32); padding: 0 var(--space-24); }
   .archive-sim-side { width: 260px; }
 }
 @media (max-width: 760px) {
   .archive-sim {
-    --sim-h: min(calc((100vw - 32px) * 953 / 1076), 52svh);
+    --sim-h: min(calc((100vw - 32px) * 670 / 1076), 52svh);
     flex-direction: column-reverse;
     justify-content: center;
     gap: var(--space-16);

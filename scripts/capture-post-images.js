@@ -12,6 +12,9 @@ const BASE = "http://localhost:4173";
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT = 9333;
 const W = 1280, H = 800, DPR = 1.6;
+/* ONLY=sim bun scripts/capture-post-images.js → 그 장면만 다시 캡처 (board · tall · enter · prompt · sim) */
+const ONLY = process.env.ONLY;
+const want = (k) => !ONLY || ONLY.split(",").includes(k);
 
 const proc = Bun.spawn([CHROME, "--headless=new", `--remote-debugging-port=${PORT}`, "--user-data-dir=" + PROFILE, "--hide-scrollbars", "--no-first-run", "about:blank"], { stderr: "ignore", stdout: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -104,14 +107,13 @@ async function board(name, theme) {
   await shot(name, rect, 88);
   await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: DPR, mobile: false });
 }
-await board("board-canvas", "light");
-await board("board-canvas-dark", "dark");
+if (want("board")) { await board("board-canvas", "light"); await board("board-canvas-dark", "dark"); }
 
 // 3. 길게 스크롤되는 화면들 (본문 + 고정 부분)
-await tall2("scroll-detail-13", "/projects/detail/?p=13", 3600);
-await tall2("scroll-rootkit", "/rootkit/", 3200);
-await tall2("scroll-about", "/about/", 2600);
-await tall2("scroll-archive", "/archive/", 2400);
+if (want("tall")) await tall2("scroll-detail-13", "/projects/detail/?p=13", 3600);
+if (want("tall")) await tall2("scroll-rootkit", "/rootkit/", 3200);
+if (want("tall")) await tall2("scroll-about", "/about/", 2600);
+if (want("tall")) await tall2("scroll-archive", "/archive/", 2400);
 
 
 // 5. 상세 진입 영상용: 보드 화면(카드 09 위치 기록) + 진입한 상세 첫 화면
@@ -133,7 +135,7 @@ async function enterShots() {
   await sleep(1500);
   await shot("enter-detail", null, 85);
 }
-await enterShots();
+if (want("enter")) await enterShots();
 
 // 7. Projects 장면: 대화창에 질문을 입력해 대화에 참여 → 관련 프로젝트로 연결 → 하나를 골라 들어가기
 async function promptScene() {
@@ -157,11 +159,13 @@ async function promptScene() {
   await ev(`(async () => { showProject(8); await new Promise(r => setTimeout(r, 30)); document.getAnimations().forEach(a => { a.pause(); a.currentTime = 470; }); return true; })()`);
   await sleep(600); await shot("prompt-6", null, 82);
 }
-await promptScene();
+if (want("prompt")) await promptScene();
 
 
 // 8. Playground 조작 영상: 커서가 슬라이더·칩을 차례로 조정하는 프레임 (도구 영역만 잘라서)
 //    결과: sim-01.jpg … (콘솔에 찍히는 stage.frames 배열을 post.js에 옮깁니다: [파일, 시간ms, 단계])
+/* RootKit Playground 4단계(Grid → Card → Screen → Prototype)를 커서가 직접 조작하는 장면.
+ * 단계 전환 연출은 짧은 간격으로 여러 장 찍어 영상처럼 이어 붙입니다. 결과 frames는 post.js의 stage.frames에 붙여 넣습니다. */
 async function simFrames() {
   await go("/rootkit/", "light");
   await ev(`(() => {
@@ -169,50 +173,88 @@ async function simFrames() {
     const c = document.createElement("div");
     c.id = "sim-cursor";
     c.innerHTML = '<svg viewBox="0 0 24 30" width="22" height="28"><path d="M5 3.5C3.8 3 2.7 4 3 5.3l4.2 18c.3 1.4 2.2 1.7 2.8.3l3.2-7.2 7.6-2.7c1.4-.5 1.3-2.4-.1-2.9L5 3.5Z" fill="#303944" stroke="#fff" stroke-width="1.4"/></svg><i></i>';
-    c.style.cssText = "position:absolute;z-index:9999;pointer-events:none;left:0;top:0;transform:translate(-4px,-3px)";
+    c.style.cssText = "position:fixed;z-index:99999;pointer-events:none;left:0;top:0;transform:translate(-4px,-3px);transition:left .18s ease,top .18s ease";
     const st = document.createElement("style");
     st.textContent = "#sim-cursor i{position:absolute;left:-10px;top:-10px;width:26px;height:26px;border-radius:50%;background:rgba(127,101,233,.28);opacity:0} #sim-cursor.press i{opacity:1}";
     document.head.appendChild(st); document.body.appendChild(c);
     window.__tool = document.querySelector("#rootkit-playground .rootkit-tool");
-    window.scrollTo(0, __tool.getBoundingClientRect().top + scrollY - 40);
+    window.__park = () => window.scrollTo(0, __tool.getBoundingClientRect().top + scrollY - 64);
+    __park();
+    const ctl = () => __tool.querySelector("[data-controls]");
     window.__at = (x, y, press) => { c.style.left = x + "px"; c.style.top = y + "px"; c.classList.toggle("press", !!press); };
-    window.__thumb = (i) => { const r = __tool.querySelectorAll("input[type=range]")[i]; const b = r.getBoundingClientRect(); const f = (r.value - r.min) / (r.max - r.min); return [b.left + 8 + f * (b.width - 16) + scrollX, b.top + b.height / 2 + scrollY]; };
-    window.__setRange = (i, v) => { const r = __tool.querySelectorAll("input[type=range]")[i]; r.value = v; r.dispatchEvent(new Event("input", { bubbles: true })); r.dispatchEvent(new Event("change", { bubbles: true })); };
-    window.__chip = (label, opt) => { const g = [...__tool.querySelectorAll(".rootkit-chips")].find(x => x.closest(".rootkit-ctl").querySelector(".rootkit-ctl-label").textContent.trim() === label); const b = [...g.querySelectorAll("button")].find(x => x.textContent.trim() === opt); const r = b.getBoundingClientRect(); return { b, x: r.left + r.width * 0.55 + scrollX, y: r.top + r.height * 0.6 + scrollY }; };
+    window.__center = (el, fx = 0.55, fy = 0.6) => { const r = el.getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy]; };
+    window.__show = (el) => { const box = ctl(); const sc = [box, ...box.querySelectorAll("*")].find(n => n.scrollHeight > n.clientHeight + 4 && getComputedStyle(n).overflowY !== "visible" && n.contains(el)); if (sc) { const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect(); if (r.bottom > b.bottom - 24 || r.top < b.top + 24) sc.style.scrollBehavior = "auto"; sc.scrollTop += r.top - b.top - b.height * 0.5; } __park(); };
+    window.__btn = (txt, nth = 0) => { const b = [...ctl().querySelectorAll("button")].filter(x => x.offsetParent && x.textContent.trim() === txt)[nth]; __show(b); return b; };
+    window.__ranges = () => [...ctl().querySelectorAll("input[type=range]")].filter(r => r.offsetParent);
+    window.__thumb = (i) => { const r = __ranges()[i]; __show(r); const b = r.getBoundingClientRect(); const f = (r.value - r.min) / (r.max - r.min); return [b.left + 8 + f * (b.width - 16), b.top + b.height / 2]; };
+    window.__setRange = (i, v) => { const r = __ranges()[i]; r.value = v; r.dispatchEvent(new Event("input", { bubbles: true })); r.dispatchEvent(new Event("change", { bubbles: true })); };
     return true;
   })()`);
-  await sleep(700);
+  await sleep(900);
   const clip = await ev(`(() => { const r = __tool.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })()`);
   const steps = [];
   let n = 0;
-  async function frame(step, js, ms) {
-    await ev(`(() => { ${js}; return true; })()`);
-    await sleep(260);
+  async function snap(step, ms) {
     n++;
     const name = "sim-" + String(n).padStart(2, "0");
-    const r = await send("Page.captureScreenshot", { format: "jpeg", quality: 82, captureBeyondViewport: true, clip: { ...clip, scale: 1 } });
+    const r = await send("Page.captureScreenshot", { format: "jpeg", quality: 80, clip: { ...clip, scale: 1 } });
     await Bun.write(`${OUT}/${name}.jpg`, Buffer.from(r.data, "base64"));
     steps.push([name + ".jpg", ms, step]);
   }
-  // 1) 간격: 카드 Padding 끌어 올리기 → Gap 줄이기 → 버튼 Padding 키우기
-  await frame(0, `const [x, y] = __thumb(0); __at(x - 60, y + 40)`, 700);
-  await frame(0, `const [x, y] = __thumb(0); __at(x, y, true)`, 450);
-  for (const v of [6, 7, 8]) await frame(0, `__setRange(0, ${v}); const [x, y] = __thumb(0); __at(x, y, true)`, 380);
-  await frame(0, `const [x, y] = __thumb(1); __at(x, y, true)`, 450);
-  for (const v of [1, 0]) await frame(0, `__setRange(1, ${v}); const [x, y] = __thumb(1); __at(x, y, true)`, 380);
-  for (const v of [5, 7]) await frame(0, `__setRange(2, ${v}); const [x, y] = __thumb(2); __at(x, y, true)`, 420);
-  // 2) 상태
-  for (const o of ["Hover", "Active"]) await frame(1, `const c = __chip("상태", "${o}"); __at(c.x, c.y, true); c.b.click()`, 650);
-  // 3) 형태 · 크기 · 모서리
-  await frame(2, `const c = __chip("형태", "Outlined"); __at(c.x, c.y, true); c.b.click()`, 600);
-  await frame(2, `const c = __chip("크기", "Large"); __at(c.x, c.y, true); c.b.click()`, 600);
-  await frame(2, `const c = __chip("모서리", "Pill"); __at(c.x, c.y, true); c.b.click()`, 700);
-  // 4) 색
-  for (const o of ["Ocean", "Forest", "Ember"]) await frame(3, `const c = __chip("컬러 테마", "${o}"); __at(c.x, c.y, true); c.b.click()`, 650);
-  await frame(3, `const c = __chip("컬러 테마", "Ember"); __at(c.x + 90, c.y - 120, false)`, 1400);
+  async function frame(step, js, ms, settle = 300) {
+    await ev(`(() => { ${js}; return true; })()`);
+    await sleep(settle);
+    await snap(step, ms);
+  }
+  /* 단계 전환: 누른 뒤 연출이 끝날 때까지 짧은 간격으로 여러 장 */
+  async function transition(step, js, count, gap) {
+    await ev(`(() => { ${js}; return true; })()`);
+    for (let i = 0; i < count; i++) { await sleep(gap); await snap(step, gap + 40); }
+    await sleep(500);
+  }
+  const click = (sel) => `const b = ${sel}; const [x, y] = __center(b); __at(x, y, true); b.click()`;
+
+  // 1) Grid: 6열로 → Margin · Gutter 넓히기 → 카드 자리(+) 누르기
+  await frame(0, `const [x, y] = __center(__btn("6 Columns")); __at(x - 120, y + 90)`, 700, 500);
+  await frame(0, click(`__btn("6 Columns")`), 650);
+  await frame(0, `const [x, y] = __thumb(0); __at(x, y, true)`, 420);
+  for (const v of [2, 3]) await frame(0, `__setRange(0, ${v}); const [x, y] = __thumb(0); __at(x, y, true)`, 380);
+  await frame(0, `const [x, y] = __thumb(1); __at(x, y, true)`, 420);
+  for (const v of [2, 3]) await frame(0, `__setRange(1, ${v}); const [x, y] = __thumb(1); __at(x, y, true)`, 380);
+  await frame(0, `const [x, y] = __center(__tool.querySelector(".rootkit-wire-cta"), .5, .5); __at(x, y)`, 650, 400);
+  await transition(1, click(`__tool.querySelector(".rootkit-wire-cta")`), 9, 140);
+  await sleep(600);
+
+  // 2) Card: 테마 · 여백 · 버튼 모양 바꾸기 → 아래 + 자리 누르기
+  await frame(1, `const [x, y] = __center(__btn("Ocean")); __at(x - 40, y + 60)`, 600, 400);
+  await frame(1, click(`__btn("Ocean")`), 650);
+  await frame(1, click(`__btn("Center")`), 650);
+  await frame(1, `const [x, y] = __thumb(0); __at(x, y, true)`, 420);
+  for (const v of [6, 7]) await frame(1, `__setRange(0, ${v}); const [x, y] = __thumb(0); __at(x, y, true)`, 380);
+  await frame(1, `const b = __btn("Outlined"); const [x, y] = __center(b); __at(x + 40, y + 50)`, 600, 400);
+  await frame(1, click(`__btn("Outlined")`), 650);
+  await frame(1, click(`__btn("Pill")`), 650);
+  await frame(1, click(`__btn("Large")`), 700);
+  await frame(1, `__park(); const [x, y] = __center(__tool.querySelector(".rootkit-next-slot"), .5, .5); __at(x, y)`, 650, 400);
+  await transition(2, click(`__tool.querySelector(".rootkit-next-slot")`), 11, 140);
+  await sleep(600);
+
+  // 3) Screen: 카드 배열 · 상단 영역 · 하단 메뉴 고르기 → ▶ 누르기
+  await frame(2, `const [x, y] = __center(__btn("가로 스크롤")); __at(x - 60, y + 70)`, 600, 400);
+  await frame(2, click(`__btn("가로 스크롤")`), 750);
+  await frame(2, click(`__btn("배너")`), 750);
+  await frame(2, click(`__btn("플로팅 버튼")`), 750);
+  await frame(2, `__park(); const [x, y] = __center(__tool.querySelector(".rootkit-play"), .5, .5); __at(x, y)`, 650, 400);
+  await transition(3, click(`__tool.querySelector(".rootkit-play")`), 10, 150);
+  await sleep(900);
+
+  // 4) Prototype: 완성된 화면에서 카드를 눌러 보기
+  await frame(3, `const b = __tool.querySelector(".rootkit-home-card"); const [x, y] = __center(b); __at(x + 30, y + 50)`, 700, 500);
+  await transition(3, click(`__tool.querySelector(".rootkit-home-card")`), 5, 160);
+  await frame(3, `const [x, y] = __center(__tool.querySelector(".rootkit-phone"), .5, .2); __at(x + 160, y)`, 1600, 600);
   console.log("stage.frames =", JSON.stringify(steps));
   console.log("sim frames", steps.length, JSON.stringify(clip));
 }
-await simFrames();
+if (want("sim")) await simFrames();
 
 ws.close(); proc.kill();
