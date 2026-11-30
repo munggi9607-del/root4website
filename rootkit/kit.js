@@ -39,97 +39,84 @@ window.ROOTKIT_KIT = {
     { id: "active", label: "Active" },
     { id: "disabled", label: "Disabled" }
   ],
+  /* Playground 02 Card: 정렬 · 버튼 너비 */
+  aligns: [
+    { id: "left", label: "Left" },
+    { id: "center", label: "Center" }
+  ],
+  buttonWidths: [
+    { id: "fill", label: "Fill" },
+    { id: "fixed", label: "Fixed" },
+    { id: "hug", label: "Hug" }
+  ],
+  buttonFixedWidth: 160,
+
   /* 간격 단계: 슬라이더는 이 값에만 멈춥니다 */
   spacing: [4, 8, 12, 16, 20, 24, 32, 40, 48],
 
+  /* Playground 01 Grid: 휴대폰 화면을 나누는 바탕 */
+  grid: {
+    columns: [
+      { id: "4", label: "4 Columns" },
+      { id: "6", label: "6 Columns" }
+    ],
+    margins: [8, 12, 16, 20, 24, 32],
+    gutters: [4, 8, 12, 16, 20, 24]
+  },
+
+  /* Playground 03 Screen: 카드 배열 */
+  layouts: [
+    { id: "list", label: "리스트" },
+    { id: "scroll", label: "가로 스크롤" }
+  ],
+  headers: [
+    { id: "greeting", label: "인사말" },
+    { id: "banner", label: "배너" },
+    { id: "compact", label: "간결" }
+  ],
+  navs: [
+    { id: "tabbar", label: "탭바" },
+    { id: "fab", label: "플로팅 버튼" }
+  ],
+
+  /* Playground 03–04: 홈 화면 견본 내용 (임시)
+   * 홈 화면은 "ROOTKIT 가이드" 앱입니다. 카드 하나 = 규칙 하나이고,
+   * 04에서 카드를 누르면 그 규칙을 고른 값·장점·쓰임과 함께 보여 줍니다. */
+  home: {
+    greeting: "ROOTKIT 가이드",
+    title: "규칙으로 만든\n오늘의 화면",
+    banner: { eyebrow: "ROOTKIT v0.1", title: "값 몇 개로\n만든 화면이에요" },
+    searchPlaceholder: "규칙 검색",
+    sectionTitle: "이 화면을 만든 규칙",
+    empty: "찾는 규칙이 없어요.",
+    categories: ["전체", "Foundation", "Component", "Layout"],
+    cardAction: "자세히 보기",
+    /* 카드: 배지 → 타이틀 → 서브타이틀 → 이미지 → 버튼 */
+    items: [
+      { id: "grid", cat: "Foundation", title: "Grid", desc: "화면을 나누는 바탕이에요." },
+      { id: "card", cat: "Component", title: "Card", desc: "내용을 담는 기본 단위예요." },
+      { id: "screen", cat: "Layout", title: "Screen", desc: "카드를 배열해 화면을 만들어요." },
+      { id: "color", cat: "Foundation", title: "Color", desc: "테마 하나로 전체 색을 바꿔요." }
+    ],
+    tabs: ["홈", "규칙", "알림", "내 정보"]
+  },
+
   defaults: {
+    cols: "4",
+    margin: 12,
+    gutter: 8,
+    layout: "list",
+    header: "greeting",
+    nav: "tabbar",
     type: "filled",
     size: "m",
     radius: "rounded",
     theme: "violet",
     state: "default",
+    align: "left",
+    buttonWidth: "hug",
     cardPadding: 24,
     gap: 12,
     buttonPadding: 16
-  },
-
-  /* Library: 색 */
-  colors: [
-    {
-      group: "Primary",
-      note: "테마에 따라 바뀌는 주 색",
-      themed: true,
-      items: [
-        { name: "primary-50", v: "--kit-primary-50" },
-        { name: "primary-100", v: "--kit-primary-100" },
-        { name: "primary-300", v: "--kit-primary-300" },
-        { name: "primary-500", v: "--kit-primary-500" },
-        { name: "primary-700", v: "--kit-primary-700" },
-        { name: "primary-900", v: "--kit-primary-900" }
-      ]
-    },
-    {
-      group: "Secondary",
-      note: "보조 강조, 하이라이트",
-      items: [
-        { name: "secondary-100", v: "--kit-secondary-100" },
-        { name: "secondary-500", v: "--kit-secondary-500" },
-        { name: "secondary-700", v: "--kit-secondary-700" }
-      ]
-    },
-    {
-      group: "Neutral",
-      note: "바탕, 선, 글자",
-      items: [
-        { name: "neutral-0", v: "--kit-neutral-0" },
-        { name: "neutral-100", v: "--kit-neutral-100" },
-        { name: "neutral-200", v: "--kit-neutral-200" },
-        { name: "neutral-300", v: "--kit-neutral-300" },
-        { name: "neutral-500", v: "--kit-neutral-500" },
-        { name: "neutral-700", v: "--kit-neutral-700" },
-        { name: "neutral-900", v: "--kit-neutral-900" }
-      ]
-    },
-    {
-      group: "Semantic",
-      note: "상태를 알리는 색",
-      items: [
-        { name: "success", v: "--kit-success" },
-        { name: "warning", v: "--kit-warning" },
-        { name: "danger", v: "--kit-danger" },
-        { name: "info", v: "--kit-info" }
-      ]
-    }
-  ],
-
-  /* Library: 글자 */
-  type: [
-    { role: "Display", cls: "kit-t-display", spec: "40 / Bold / 1.2", sample: "Build Faster" },
-    { role: "Heading 1", cls: "kit-t-h1", spec: "28 / Bold / 1.3", sample: "같은 규칙, 다른 결과" },
-    { role: "Heading 2", cls: "kit-t-h2", spec: "22 / SemiBold / 1.35", sample: "기본 요소를 조합합니다" },
-    { role: "Heading 3", cls: "kit-t-h3", spec: "18 / SemiBold / 1.4", sample: "카드 제목과 섹션 제목" },
-    { role: "Body L", cls: "kit-t-body-l", spec: "16 / Regular / 1.6", sample: "읽는 본문에 씁니다. 긴 문장도 편하게 읽힙니다." },
-    { role: "Body M", cls: "kit-t-body-m", spec: "14 / Regular / 1.6", sample: "화면 안의 설명, 입력칸, 목록에 씁니다." },
-    { role: "Caption", cls: "kit-t-caption", spec: "12 / Regular / 1.5", sample: "시간, 도움말, 보조 정보" }
-  ],
-  weights: [
-    { label: "Regular", value: 400 },
-    { label: "Medium", value: 500 },
-    { label: "SemiBold", value: 600 },
-    { label: "Bold", value: 700 }
-  ],
-
-  /* Library: 모서리 · 그림자 */
-  radiusScale: [
-    { name: "none", v: "--kit-radius-none", label: "0" },
-    { name: "sm", v: "--kit-radius-sm", label: "4" },
-    { name: "md", v: "--kit-radius-md", label: "8" },
-    { name: "lg", v: "--kit-radius-lg", label: "16" },
-    { name: "pill", v: "--kit-radius-pill", label: "999" }
-  ],
-  shadows: [
-    { name: "shadow-sm", v: "--kit-shadow-sm", use: "작은 컨트롤" },
-    { name: "shadow-md", v: "--kit-shadow-md", use: "카드" },
-    { name: "shadow-lg", v: "--kit-shadow-lg", use: "떠 있는 패널" }
-  ]
+  }
 };
