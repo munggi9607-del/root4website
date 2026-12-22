@@ -1,6 +1,41 @@
-/* CONTACT 화면 전용 스크립트 — 담당 병하
- * 대화형 문의. 질문·추천 답변은 SERVICES, FLOW 데이터만 고치면 됩니다. */
-{
+/* CONTACT 문의 팝업 — 담당 병하
+ * 어느 화면에서든 쓰는 대화형 문의 레이어 팝업입니다. 이 파일과 contact.css만 불러오면
+ * 팝업 마크업을 스스로 만들고, 헤더 Contact·LNB Contact·[data-contact-context] 클릭을 가로채 팝업을 엽니다.
+ * 다른 스크립트에서는 window.R4Contact.open() 으로 열 수 있어요.
+ * 질문·추천 답변은 SERVICES, FLOW 데이터만 고치면 됩니다. */
+(() => {
+  const DIALOG_HTML = `<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="chat-title">
+    <div class="contact-chat">
+      <div class="contact-chat-head">
+        <div class="contact-chat-top">
+          <span class="contact-avatar contact-avatar--lg" aria-hidden="true">R4</span>
+          <span class="contact-team" id="team" hidden aria-label="함께 검토하는 그룹"></span>
+          <p class="contact-who" id="chat-title"><b>Root4 프로젝트 문의</b><small>질문에 답하시면 문의 내용이 자동으로 정리됩니다</small></p>
+          <button type="button" class="contact-icon-btn" id="restart">처음부터 <span aria-hidden="true">↺</span></button>
+          <button type="button" class="contact-close" id="close-dialog" aria-label="닫기"><span aria-hidden="true">×</span></button>
+        </div>
+        <ol class="contact-stepper" id="prog" aria-label="진행 단계">
+          <li><b>01</b><span>서비스</span></li>
+          <li><b>02</b><span>범위 · 일정</span></li>
+          <li><b>03</b><span>담당자 정보</span></li>
+        </ol>
+      </div>
+
+      <div class="contact-log" id="log" role="log" aria-live="polite" aria-label="문의 대화"></div>
+
+      <div class="contact-composer" id="composer"></div>
+
+      <div class="contact-confirm" id="confirm" hidden role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+        <div>
+          <h4 id="confirm-title">문의 작성을 종료하시겠습니까?</h4>
+          <p id="confirm-desc">입력하신 내용은 저장되지 않습니다.</p>
+          <div class="contact-row"><button type="button" class="contact-btn contact-btn--outline" id="confirm-stay">계속 작성하기</button><button type="button" class="contact-btn contact-btn--ghost" id="confirm-leave">종료</button></div>
+        </div>
+      </div>
+    </div>
+  </dialog>`;
+  if (window.R4Contact) return; /* 두 번 불러와도 한 번만 */
+  if (!document.getElementById("contact-dialog")) document.body.insertAdjacentHTML("beforeend", DIALOG_HTML);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mobile = () => matchMedia("(max-width: 760px)").matches;
   const $ = (id) => document.getElementById(id);
@@ -520,7 +555,7 @@
     run++; A = {}; cur = 0; editing = null; done = false; sending = false; svcActive = false; svcDone = false; svcFrac = 0; team = []; svcCats = [];
     log.innerHTML = ""; comp.innerHTML = ""; gauge(); teamHead();
   }
-  const dirty = () => !done && Object.keys(A).length > 0;
+  const dirty = () => !done && (svcActive ? log.querySelector(".contact-msg--me") !== null : Object.keys(A).length > 0);
   function open(from) {
     opener = from || document.activeElement;
     if (dialog.open) return;
@@ -531,11 +566,18 @@
   function close(force) {
     if (!force && dirty()) { $("confirm").hidden = false; $("confirm-stay").focus(); return; }
     $("confirm").hidden = true;
-    const fin = () => { dialog.classList.remove("is-closing"); dialog.close(); if (force || done) reset(); opener?.focus?.(); };
+    const fin = () => {
+      dialog.classList.remove("is-closing"); dialog.close(); if (force || done) reset(); opener?.focus?.();
+      /* Contact 주소로 바로 들어온 경우: 닫으면 보던 화면(없으면 Projects)으로 돌아가요 */
+      if (document.body.dataset.menu === "contact" && !window.R4ContactStay) {
+        const same = document.referrer && new URL(document.referrer).origin === location.origin;
+        if (same && history.length > 1) history.back(); else if (window.ROOT4?.href) location.href = ROOT4.href("projects");
+      }
+    };
     if (reduce) return fin();
     dialog.classList.add("is-closing"); setTimeout(fin, 180);
   }
-  $("open-dialog").addEventListener("click", (e) => open(e.currentTarget));
+  $("open-dialog")?.addEventListener("click", (e) => open(e.currentTarget));
   $("close-dialog").addEventListener("click", () => close());
   $("restart").addEventListener("click", () => { reset(); ask(0); });
   $("confirm-stay").addEventListener("click", () => { $("confirm").hidden = true; $("close-dialog").focus(); });
@@ -549,6 +591,8 @@
     e.preventDefault(); open(a);
   });
 
-  /* Contact 메뉴에 들어오면 바로 팝업이 열려요 */
-  open(null);
-}
+  window.R4Contact = { open: (from) => open(from || null) };
+
+  /* Contact 주소(/contact/)로 바로 들어오면 팝업이 열린 상태로 시작해요 */
+  if (document.body.dataset.menu === "contact" || location.hash === "#contact") open(null);
+})();

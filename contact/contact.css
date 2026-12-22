@@ -1,37 +1,8 @@
 /*
- * CONTACT 화면 전용 스타일 — 담당 병하
- * 대화형 문의 레이어 팝업. 값은 tokens.css의 Semantic 변수만 씁니다. 클래스는 contact- 로 시작합니다.
+ * CONTACT 문의 팝업 스타일 — 담당 병하
+ * 어느 화면에서든 쓰는 대화형 문의 레이어 팝업. contact.js와 함께 불러옵니다.
+ * 값은 tokens.css의 Semantic 변수만 씁니다. 클래스는 contact- 로 시작합니다.
  */
-.contact-page { max-width: var(--layout-content-max); margin: 0 auto; padding: var(--space-56) var(--space-32); }
-.contact-page p, .contact-page h1, .contact-page h2, .contact-page h3 { word-break: keep-all; }
-
-/* ── 머리 ── */
-.contact-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: var(--space-56); align-items: end; padding-bottom: var(--space-40); }
-.contact-eyebrow { display: flex; align-items: center; gap: var(--space-8); margin: 0 0 var(--space-12); color: var(--text-eyebrow); font-size: var(--type-eyebrow-size); line-height: var(--type-eyebrow-line); letter-spacing: var(--type-eyebrow-tracking); text-transform: uppercase; }
-.contact-eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--surface-accent); }
-.contact-title { margin: 0; font-size: clamp(40px, 5.6vw, 84px); font-weight: 600; line-height: 1.12; letter-spacing: -0.05em; color: var(--text-primary); }
-.contact-title .contact-ln { display: block; overflow: hidden; padding-bottom: 0.06em; }
-.contact-title .contact-ln > span { display: inline-block; transform: translateY(105%); animation: contact-rise 0.9s var(--ease-out) forwards; }
-.contact-title .contact-ln:nth-child(2) > span { animation-delay: 0.15s; }
-.contact-dot { color: var(--surface-accent); }
-@keyframes contact-rise { to { transform: none; } }
-.contact-desc { margin: 0; color: var(--text-secondary); font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-line); opacity: 0; animation: contact-in 0.8s var(--ease-out) 0.5s forwards; }
-.contact-desc b { color: var(--text-primary); font-weight: var(--type-label-md-weight); }
-@keyframes contact-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-/* ── 시작 카드: 세 단계 미리보기 + 여는 버튼 ── */
-.contact-start { position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-40); align-items: center; padding: var(--space-40); border-radius: var(--radius-dialog); background: var(--surface-accent-subtle); overflow: hidden; isolation: isolate; }
-.contact-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); margin: 0; padding: 0; list-style: none; counter-reset: cs; }
-.contact-steps li { position: relative; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-20); border-radius: var(--radius-card); background: var(--surface-panel); box-shadow: var(--shadow-sm); transition: transform var(--motion-slow) var(--ease-out), box-shadow var(--motion-slow); }
-.contact-steps li:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
-.contact-steps b { color: var(--text-accent); font-size: var(--type-label-sm-size); letter-spacing: 0.08em; }
-.contact-steps strong { font-size: var(--type-heading-md-size); font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
-.contact-steps span { color: var(--text-secondary); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
-.contact-steps li + li::before { content: "→"; position: absolute; left: calc(var(--space-12) * -1 - 2px); top: 50%; transform: translate(-50%, -50%); color: var(--text-accent); font-size: var(--type-label-sm-size); }
-.contact-cta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
-.contact-cta h2 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 600; line-height: 1.3; letter-spacing: -0.03em; color: var(--text-primary); }
-.contact-cta p { margin: 0; color: var(--text-secondary); font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); }
-
 /* ── 버튼 (Button 계약) ── */
 .contact-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: 38px; padding: 0 var(--space-16); border: 1px solid transparent; border-radius: var(--radius-control); font: inherit; font-size: var(--type-label-md-size); font-weight: var(--type-label-md-weight); cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), filter var(--motion-fast), opacity var(--motion-fast), transform var(--motion-fast); }
 .contact-btn:focus-visible { outline: var(--focus-ring-width) solid var(--border-focus); outline-offset: var(--focus-ring-offset); }
