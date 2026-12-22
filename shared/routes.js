@@ -23,8 +23,8 @@ window.ROOT4_ROUTES = [
     crumb: "Project Board",
     icon: "▦",
     path: "projects/",
-    ready: false,
-    temp: "https://rootfour-1.vercel.app/#projects", // 시안. 재작업이 끝나면 ready: true
+    ready: true, // 2026-11-25: 시안 보드를 /projects/로 옮김. 사이트 첫 화면(/)도 여기로 옵니다
+    temp: null,
   },
   {
     id: "about",
@@ -32,17 +32,8 @@ window.ROOT4_ROUTES = [
     crumb: "About",
     icon: "◉",
     path: "about/",
-    ready: false,
-    temp: "https://rootfour-1.vercel.app/#team", // 시안. 재작업이 끝나면 ready: true
-  },
-  {
-    id: "community",
-    label: "Community",
-    crumb: "Community",
-    icon: "☷",
-    path: "community/",
-    ready: false,
-    temp: null, // 임시 메뉴(없어질 수 있음). 완성 전에는 폴더의 '준비 중' 화면
+    ready: true, // 2026-11-25: 시안 회사소개를 /about/로 옮김(병하가 이어서 재작업)
+    temp: null,
   },
   {
     id: "archive",
@@ -50,8 +41,17 @@ window.ROOT4_ROUTES = [
     crumb: "Archive",
     icon: "▤",
     path: "archive/",
-    ready: false,
+    ready: true, // 2026-11-25: 혜린 화면 합침
     temp: null,
+  },
+  {
+    id: "rootkit",
+    label: "RootKit",
+    crumb: "RootKit",
+    icon: "☷",
+    path: "rootkit/",
+    ready: false,
+    temp: null, // 2026-11-25: Community → RootKit으로 이름 변경, Archive 아래로 이동. 완성 전에는 폴더의 '준비 중' 화면
   },
   {
     id: "contact",

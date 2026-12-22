@@ -1,8 +1,288 @@
 /*
- * PROJECTS 화면 전용 스타일 — 담당 명지
+ * Projects 화면 전용 스타일 — 담당 명지
  * 브리프: ../screens/projects.md
  *
- * - 값은 tokens.css의 Semantic 변수만 씁니다 (var(--surface-panel) 등).
- * - .r4-* 클래스(AppShell)를 덮어쓰지 않습니다.
- * - 클래스 이름은 'projects-' 로 시작합니다 (예: .projects-list). 다른 메뉴와 겹치지 않게 하기 위해서입니다.
+ * 지금 index.html은 시안(rootfour-1) HTML을 통째로 옮긴 것입니다.
+ * 이 파일은 두 가지만 합니다.
+ *   1. 시안 자체의 헤더·레일을 숨기고, 공통 AppShell 자리에 보드를 맞춥니다.
+ *   2. 브리프 "재작업 때 바꿀 것" 중 4가지를 적용합니다. (최소 11px은 다음 단계)
+ *
+ * 시안 CSS가 우선순위가 높아 body[data-menu="projects"] #projects 로 시작합니다.
  */
+
+/* ── 1. 시안 헤더·레일 숨기기 → 공통 AppShell만 보이게 ── */
+/* 시안은 900px 이하에서 `body.studio-board.mobile-screen .workspace-rail { display:flex !important }`로
+   자기 레일(예전 Community 메뉴가 든 하단 탭바)을 다시 켭니다. 그보다 우선하도록 클래스를 겹쳐 씁니다. */
+body[data-menu="projects"] > header:not(.r4-header),
+body[data-menu="projects"].studio-board > .workspace-rail.workspace-rail {
+  display: none !important;
+}
+
+/* 시안 보드는 레일 폭(82)을 스스로 비워 둡니다. AppShell이 주는 왼쪽 여백은 빼서 두 번 밀리지 않게 합니다. */
+body[data-menu="projects"] #projects.r4-main {
+  margin-left: 0;
+}
+
+/* 761–900px: 시안은 이미 모바일 배치(레일 자리를 비우지 않음)인데 AppShell은 아직 왼쪽 레일을 그립니다. 레일 폭만큼 비웁니다. */
+@media (min-width: 761px) and (max-width: 900px) {
+  body[data-menu="projects"] #projects.r4-main {
+    margin-left: var(--layout-rail-w);
+  }
+  body[data-menu="projects"].studio-board.mobile-screen #projects .conversation-panel {
+    left: var(--layout-rail-w) !important;
+    width: calc(100% - var(--layout-rail-w)) !important;
+  }
+}
+
+/* AppShell 헤더·레일이 시안 보드(대화 패널 z 10, 캔버스 오버레이 z 48)보다 위에 오게 */
+body[data-menu="projects"] .r4-header { z-index: 60; }
+body[data-menu="projects"] .r4-rail { z-index: 55; }
+
+/* 모바일: 시안 보드가 고정 헤더(56)와 하단 탭바(62)에 가리지 않게 AppShell 여백을 그대로 씁니다 */
+@media (max-width: 760px) {
+  body[data-menu="projects"] #projects.r4-main {
+    padding-top: 0;
+  }
+}
+
+/* ── 2. 디자인시스템 맞춤 (브리프 5번 표) ── */
+
+/* 보내기 버튼: 회청 #7289A4 → 보라 주 버튼 */
+body[data-menu="projects"] #projects [aria-label="질문 보내기"] {
+  background: var(--surface-action-primary) !important;
+  color: var(--text-inverse) !important;
+}
+
+/* 제목 Project Board: Georgia 29/600 → DM Sans heading-lg */
+body[data-menu="projects"] #projects .project-head h2 {
+  font-family: var(--font-sans) !important;
+  font-size: var(--type-heading-lg-size) !important;
+  font-weight: var(--type-heading-lg-weight) !important;
+  line-height: var(--type-heading-lg-line) !important;
+  letter-spacing: var(--type-heading-lg-tracking) !important;
+}
+
+/* 함께 보는 사람 아바타: 회청 #8A9AAA → 중립 */
+body[data-menu="projects"] #projects .presence-avatars span {
+  background: var(--surface-control) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--surface-panel) !important;
+}
+
+/* 칩·필터 모서리 5 → 6 */
+body[data-menu="projects"] #projects .filters button,
+body[data-menu="projects"] #projects .replay-arrivals,
+body[data-menu="projects"] #projects .review-control,
+body[data-menu="projects"] #projects .suggestions button {
+  border-radius: var(--radius-chip) !important;
+}
+
+/* ── 3. 상세페이지로 가는 색 확대 전환 (projects.js): 카드 위에 프로젝트 색이 덮인 뒤 화면 전체로 커짐 ── */
+.projects-zoom {
+  position: fixed;
+  z-index: 200;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ── 4. 보드 사이사이의 다른 메뉴 카드 (projects.js) ── */
+/* 보드 위: 프로젝트 카드처럼 보드 좌표에 놓입니다 */
+#world .projects-extra {
+  position: absolute;
+  z-index: 5;
+}
+.projects-extra {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-radius: var(--radius-card);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: transform var(--motion-slow) var(--ease-out), box-shadow var(--motion-slow) var(--ease-out), opacity var(--motion-base);
+}
+.projects-extra:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.projects-extra.is-filtered { opacity: 0.12; pointer-events: none; }
+
+/* RootKit: 사진 대신 살아 있는 키트 미리보기. 점선 격자 위에 견본이 모양을 바꿉니다 */
+.projects-kit {
+  width: 380px;
+  min-height: 240px;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-20);
+  border: 1px solid var(--border-accent);
+  background:
+    radial-gradient(circle, var(--border-default) 1px, transparent 1.5px) 0 0 / 16px 16px,
+    var(--surface-panel);
+  box-shadow: var(--shadow-card);
+}
+.projects-kit-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-eyebrow);
+  font-size: var(--type-eyebrow-size);
+  letter-spacing: var(--type-eyebrow-tracking);
+}
+.projects-kit-eyebrow i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--surface-accent);
+}
+.projects-kit-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--surface-page);
+}
+.projects-kit-sample {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--border-accent);
+  background: var(--surface-accent-subtle);
+  color: var(--text-accent);
+  font-size: var(--type-label-md-size);
+  font-weight: var(--type-label-md-weight);
+  animation: projects-kit-morph 6s var(--ease-out) infinite;
+}
+.projects-kit-swatches { display: flex; gap: var(--space-4); }
+.projects-kit-swatches b {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--border-default);
+}
+.projects-kit-swatches b:nth-child(1) { background: var(--surface-accent); }
+.projects-kit-swatches b:nth-child(2) { background: var(--surface-control); }
+.projects-kit-swatches b:nth-child(3) { background: var(--text-primary); }
+.projects-kit-type { font-size: var(--type-heading-lg-size); font-weight: var(--type-heading-lg-weight); line-height: 1; }
+.projects-kit-type small { font-size: var(--type-label-sm-size); color: var(--text-tertiary); font-weight: 400; }
+.projects-kit-title {
+  font-size: var(--type-heading-lg-size);
+  font-weight: var(--type-heading-lg-weight);
+  line-height: var(--type-heading-lg-line);
+  letter-spacing: var(--type-heading-lg-tracking);
+}
+.projects-kit-cta {
+  margin-top: auto;
+  font-size: var(--type-label-md-size);
+  font-weight: var(--type-label-md-weight);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@keyframes projects-kit-morph {
+  0%, 22%   { border-radius: var(--radius-chip);    padding: 0 var(--space-16); }
+  33%, 55%  { border-radius: var(--radius-pill);    padding: 0 var(--space-24); }
+  66%, 88%  { border-radius: var(--radius-control); padding: 0 var(--space-12); }
+  100%      { border-radius: var(--radius-chip);    padding: 0 var(--space-16); }
+}
+
+/* Archive: 글 위주 카드 (보드 메모 카드처럼) */
+.projects-post {
+  width: 270px;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-card);
+}
+.projects-post-meta {
+  color: var(--text-eyebrow);
+  font-size: var(--type-eyebrow-size);
+  letter-spacing: var(--type-eyebrow-tracking);
+}
+.projects-post-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--type-heading-md-size);
+  font-weight: var(--type-heading-md-weight);
+  line-height: var(--type-heading-md-line);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.projects-post-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.projects-post-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-default);
+  color: var(--text-tertiary);
+  font-size: var(--type-label-sm-size);
+  letter-spacing: var(--type-label-sm-tracking);
+}
+
+/* 모바일 List 안에서는 목록 폭에 맞춤 */
+.mobile-project-gallery .projects-extra { width: auto; min-height: 0; grid-column: 1 / -1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-kit-sample { animation: none; }
+  .projects-extra:hover { transform: none; }
+}
+
+/* ── 5. 첫 카드 = 홈페이지 제작기 강조 카드 (projects.js makingOf) ──
+ * RootKit 썸네일처럼 테두리 --border-accent + 점선 격자. 사진 카드 사이에서 '읽을거리'로 눈에 띄게.
+ */
+body[data-menu="projects"] #world .node.projects-makingof {
+  width: 330px !important;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+body[data-menu="projects"] #world .node.projects-makingof .art {
+  display: flex !important;
+  flex-direction: column;
+  gap: var(--space-12);
+  height: auto !important;
+  padding: var(--space-20) !important;
+  border: 1px solid var(--border-accent) !important;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background:
+    radial-gradient(circle, var(--border-default) 1px, transparent 1.5px) 0 0 / 16px 16px,
+    var(--surface-accent-subtle) !important;
+  color: var(--text-primary);
+  text-align: left;
+}
+.projects-mo-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-eyebrow);
+  font-size: var(--type-eyebrow-size);
+  letter-spacing: var(--type-eyebrow-tracking);
+}
+.projects-mo-eyebrow i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--surface-accent);
+}
+.projects-mo-title {
+  font-family: var(--font-sans);
+  font-size: var(--type-heading-lg-size);
+  font-weight: var(--type-heading-lg-weight);
+  line-height: var(--type-heading-lg-line);
+  letter-spacing: var(--type-heading-lg-tracking);
+}
+.projects-mo-cta {
+  margin-top: var(--space-4);
+  font-size: var(--type-label-md-size);
+  font-weight: var(--type-label-md-weight);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* 모바일 List 첫 카드 */
+.mobile-project-card.projects-makingof-mobile { border-color: var(--border-accent) !important; }
+.projects-makingof-mobile .mobile-note-thumb { background: var(--surface-accent-subtle) !important; color: var(--text-accent) !important; }
